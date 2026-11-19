@@ -1,0 +1,102 @@
+{
+  "documents": [
+    {
+      "kind": "referral",
+      "pages": [
+        1,
+        2
+      ],
+      "data": {
+        "identifiers": [
+          {
+            "label": "Order #",
+            "value": "5530187"
+          }
+        ],
+        "order_date": "2026-11-09",
+        "patient": {
+          "first_name": "LEO",
+          "last_name": "VARGA",
+          "legal_name": "VARGA, LEONARDO",
+          "sex": "Male",
+          "record_number": "7720415",
+          "birth_date": "2020-08-23",
+          "address": "92 Quarry Street, Apt 4, Lakeview, CO 80000",
+          "phones": "Home Phone: 303-555-0105 Mobile Phone: 303-555-0106",
+          "language": "Spanish",
+          "interpreter_needed": "yes"
+        },
+        "primary_care_provider": "Dr. A. Chen",
+        "referring_provider": {
+          "name": "Dr. A. Chen",
+          "credentials": "MD",
+          "practice": "Fernhill Pediatrics",
+          "phone": "303-555-0120",
+          "fax": "303-555-0121"
+        },
+        "coverages": [
+          {
+            "payer": "Cedar Valley Medicaid",
+            "plan": "Cedar Valley Kids Plan",
+            "member_id": "TEST71842",
+            "subscriber_name": "VARGA, LEO",
+            "effective_from": "2025-03-01",
+            "effective_to": "2027-02-28"
+          }
+        ],
+        "priority": "Routine",
+        "service_requested": "Pediatric speech therapy evaluation and treatment",
+        "referred_to": "Lakeview Speech and Language Center",
+        "reason": "Speaks in single words at age six. Parent concerned that he cannot ask for what he needs at school. Already receiving ABA services.",
+        "diagnoses": [
+          {
+            "code": "F84.0",
+            "system": "ICD-10-CM",
+            "description": "Autism spectrum disorder"
+          }
+        ],
+        "signed": "yes"
+      }
+    },
+    {
+      "kind": "face_sheet",
+      "pages": [
+        3
+      ],
+      "data": {
+        "patient": {
+          "first_name": "LEO",
+          "last_name": "VARGA",
+          "record_number": "7720415",
+          "birth_date": "2020-08-23",
+          "sex": "Male",
+          "address": "92 Quarry Street, Apt 4, Lakeview, CO 80000",
+          "language": "Spanish"
+        },
+        "guardians": [
+          {
+            "legal_guardian": "yes",
+            "name": "VARGA, ANA",
+            "relationship": "Mother",
+            "phones": "Mobile: 303-555-0107"
+          }
+        ],
+        "guarantor": {
+          "name": "VARGA, ANA",
+          "relationship": "Mother"
+        },
+        "coverages": [
+          {
+            "level": "Primary",
+            "payer": "Cedar Valley Medicaid",
+            "plan": "Cedar Valley Kids Plan",
+            "member_id": "TEST71842",
+            "subscriber_name": "VARGA, LEO",
+            "effective_from": "2025-03-01",
+            "effective_to": "2027-02-28"
+          }
+        ]
+      }
+    }
+  ]
+}

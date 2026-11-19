@@ -1,0 +1,31 @@
+{
+  "documents": [
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        1
+      ],
+      "data": null
+    },
+    {
+      "kind": "authorization",
+      "pages": [
+        1,
+        2,
+        3
+      ],
+      "data": {
+        "payer": "Northfield Health Plan",
+        "authorized_period": {
+          "start": "2026-12-01",
+          "end": "2027-05-31"
+        },
+        "decision_wording": "The request was approved",
+        "decision": "approved",
+        "member": {
+          "name": "ORTIZ, MAYA"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "documents": [
+    {
+      "kind": "authorization",
+      "pages": [
+        1
+      ],
+      "data": {
+        "reviewer": "Harbor Behavioral Review",
+        "payer": "Cedar Valley Medicaid",
+        "servicing_provider": {
+          "number_label": "Provider Name and Number",
+          "name": "Juniper Lane ABA",
+          "number": "1234567893"
+        },
+        "notice_date": "2026-11-12",
+        "member": {
+          "id_label": "Medicaid ID",
+          "id": "TEST20517",
+          "name": "VARGA, LEO",
+          "birth_date": "2020-08-23"
+        },
+        "identifiers": [
+          {
+            "label": "Case ID",
+            "value": "260031785"
+          }
+        ],
+        "authorized_period": {
+          "start": "2026-12-01",
+          "end": "2027-05-31"
+        },
+        "services": [
+          {
+            "code": "97153",
+            "modifiers": "HM",
+            "description": "ABA direct treatment",
+            "requested_quantity": 40,
+            "approved_quantity": 30,
+            "denied_quantity": 10,
+            "frequency": "Weekly",
+            "start": "2026-12-07",
+            "end": "2027-05-31",
+            "reference": "HB10231",
+            "printed": "97153 HM ABA direct treatment 40 30 10 Weekly 12/07/2026 05/31/2027 HB10231"
+          },
+          {
+            "code": "97155",
+            "modifiers": "HO",
+            "description": "ABA treatment planning",
+            "requested_quantity": 8,
+            "approved_quantity": 6,
+            "denied_quantity": 2,
+            "frequency": "Weekly",
+            "start": "2026-12-07",
+            "end": "2027-05-31",
+            "reference": "HB10231",
+            "printed": "97155 HO ABA treatment planning 8 6 2 Weekly 12/07/2026 05/31/2027 HB10231"
+          },
+          {
+            "code": "97156",
+            "modifiers": "HO",
+            "description": "ABA caregiver training",
+            "requested_quantity": 4,
+            "approved_quantity": 4,
+            "denied_quantity": 0,
+            "frequency": "Monthly",
+            "start": "2026-12-07",
+            "end": "2027-05-31",
+            "reference": "HB10231",
+            "printed": "97156 HO ABA caregiver training 4 4 0 Monthly 12/07/2026 05/31/2027 HB10231"
+          },
+          {
+            "code": "97151",
+            "modifiers": "HO",
+            "description": "ABA assessment",
+            "requested_quantity": 24,
+            "approved_quantity": 0,
+            "denied_quantity": 24,
+            "start": "2026-12-07",
+            "end": "2026-12-31",
+            "reference": "HB10231",
+            "printed": "97151 HO ABA assessment 24 0 24 12/07/2026 12/31/2026 HB10231"
+          }
+        ]
+      }
+    }
+  ]
+}

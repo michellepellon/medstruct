@@ -1,0 +1,20 @@
+{
+  "documents": [
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        1
+      ],
+      "data": null
+    },
+    {
+      "kind": "records_request",
+      "pages": [
+        2,
+        3,
+        4
+      ],
+      "data": null
+    }
+  ]
+}

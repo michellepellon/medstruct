@@ -1,0 +1,133 @@
+{
+  "documents": [
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        1
+      ],
+      "data": null
+    },
+    {
+      "kind": "face_sheet",
+      "pages": [
+        2
+      ],
+      "data": {
+        "patient": {
+          "first_name": "MAYA",
+          "last_name": "ORTIZ",
+          "record_number": "00482913",
+          "birth_date": "2021-04-09",
+          "sex": "Female",
+          "address": "418 Aspen Way, Lakeview, CO 80000",
+          "phones": "Home Phone: 303-555-0101 Mobile Phone: 303-555-0102",
+          "language": "English",
+          "interpreter_needed": "no"
+        },
+        "primary_care_provider": "Dr. A. Chen",
+        "guardians": [
+          {
+            "legal_guardian": "yes",
+            "name": "ORTIZ, DANIEL",
+            "relationship": "Father",
+            "phones": "Mobile: 303-555-0103 Work: 303-555-0104"
+          },
+          {
+            "legal_guardian": "yes",
+            "name": "VARGA, ANA",
+            "relationship": "Mother",
+            "phones": "Home: 303-555-0101"
+          }
+        ],
+        "guarantor": {
+          "name": "ORTIZ, DANIEL",
+          "relationship": "Father"
+        },
+        "coverages": [
+          {
+            "level": "Primary",
+            "payer": "Cedar Valley Medicaid",
+            "plan": "Cedar Valley Kids Plan",
+            "member_id": "TEST60231",
+            "subscriber_name": "ORTIZ, MAYA",
+            "relationship": "Self",
+            "effective_from": "2026-01-01"
+          },
+          {
+            "level": "Secondary",
+            "payer": "Northfield Health Plan",
+            "plan": "Family PPO",
+            "member_id": "TEST60231-02",
+            "group": "G-55012",
+            "relationship": "Child",
+            "subscriber_name": "ORTIZ, DANIEL",
+            "subscriber_birth_date": "1990-02-11",
+            "subscriber_ssn": "XXX-XX-0000",
+            "effective_from": "2025-07-01",
+            "effective_to": "2026-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "referral",
+      "pages": [
+        3,
+        4
+      ],
+      "data": {
+        "identifiers": [
+          {
+            "label": "Order #",
+            "value": "RF-20931"
+          }
+        ],
+        "order_date": "2026-11-12",
+        "patient": {
+          "first_name": "MAYA",
+          "last_name": "ORTIZ",
+          "record_number": "00482913",
+          "birth_date": "2021-04-09",
+          "sex": "Female"
+        },
+        "service_requested": "Applied behavior analysis evaluation and treatment",
+        "referred_to": "Juniper Lane ABA",
+        "priority": "Routine",
+        "valid_from": "2026-11-12",
+        "valid_to": "2027-05-12",
+        "reason": "Delayed speech and repetitive play noted at well-child visits. Autism spectrum disorder diagnosed after developmental evaluation. Family asks for ABA services.",
+        "referring_provider": {
+          "name": "Dr. A. Chen",
+          "credentials": "MD",
+          "practice": "Fernhill Pediatrics",
+          "address": "77 Birch Road, Suite 200, Lakeview, CO 80000",
+          "phone": "303-555-0120",
+          "fax": "303-555-0121",
+          "npi": "1234567893"
+        },
+        "diagnoses": [
+          {
+            "code": "F84.0",
+            "description": "Autism spectrum disorder",
+            "system": "ICD-10-CM"
+          },
+          {
+            "code": "299.00",
+            "system": "ICD-9-CM",
+            "description": "Autism spectrum disorder"
+          }
+        ],
+        "signed": "yes"
+      }
+    },
+    {
+      "kind": "clinical_note",
+      "pages": [
+        4,
+        5,
+        6
+      ],
+      "data": null
+    }
+  ]
+}

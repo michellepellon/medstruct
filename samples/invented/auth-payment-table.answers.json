@@ -1,0 +1,79 @@
+{
+  "documents": [
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        1,
+        2
+      ],
+      "data": null
+    },
+    {
+      "kind": "authorization",
+      "pages": [
+        3
+      ],
+      "data": {
+        "reviewer": "Harbor Behavioral Review",
+        "member": {
+          "name": "Ortiz, Maya",
+          "id_label": "Health Plan ID",
+          "id": "TEST55120",
+          "birth_date": "2021-04-09"
+        },
+        "payer": "Northfield Health Plan",
+        "servicing_provider": {
+          "name": "Juniper Lane ABA",
+          "number_label": "NPI",
+          "number": "1234567893"
+        },
+        "services": [
+          {
+            "code": "97153",
+            "unit_size": "15min",
+            "description": "ABA direct treatment (15min)",
+            "status": "Existing",
+            "reference": "4471208",
+            "start": "2026-12-01",
+            "end": "2027-02-28",
+            "total_quantity": 480,
+            "printed": "Existing 4471208 12/01/2026 02/28/2027 97153 ABA direct treatment (15min) 480"
+          },
+          {
+            "code": "97153",
+            "unit_size": "15min",
+            "description": "ABA direct treatment (15min)",
+            "status": "New",
+            "reference": "4471208",
+            "start": "2027-03-01",
+            "end": "2027-05-31",
+            "total_quantity": 520,
+            "printed": "New 4471208 03/01/2027 05/31/2027 97153 ABA direct treatment (15min) 520"
+          },
+          {
+            "code": "97155",
+            "unit_size": "15min",
+            "description": "ABA treatment planning (15min)",
+            "status": "New",
+            "reference": "4471208",
+            "start": "2027-03-01",
+            "end": "2027-05-31",
+            "total_quantity": 104,
+            "printed": "New 4471208 03/01/2027 05/31/2027 97155 ABA treatment planning (15min) 104"
+          },
+          {
+            "code": "97156",
+            "unit_size": "15min",
+            "description": "ABA caregiver training (15min)",
+            "status": "New",
+            "reference": "4471208",
+            "start": "2027-03-01",
+            "end": "2027-05-31",
+            "total_quantity": 26,
+            "printed": "New 4471208 03/01/2027 05/31/2027 97156 ABA caregiver training (15min) 26"
+          }
+        ]
+      }
+    }
+  ]
+}

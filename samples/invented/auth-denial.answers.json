@@ -1,0 +1,40 @@
+{
+  "documents": [
+    {
+      "kind": "authorization",
+      "pages": [
+        1,
+        2
+      ],
+      "data": {
+        "payer": "Northfield Health Plan",
+        "notice_date": "2026-11-11",
+        "requesting_provider": {
+          "name": "Juniper Lane ABA"
+        },
+        "member": {
+          "name": "VARGA, LEO",
+          "birth_date": "2020-08-23",
+          "id_label": "Member ID",
+          "id": "TEST41758"
+        },
+        "identifiers": [
+          {
+            "label": "Auth #",
+            "value": "NHPD2611093"
+          }
+        ],
+        "decision": "denied",
+        "decision_wording": "Decision: Denied",
+        "review_date": "2026-11-10",
+        "authorized_period": {
+          "start": "2026-12-01",
+          "end_rule": "through the earlier of discharge or 180 days from the start date"
+        },
+        "policy_cited": "Behavioral Health Coverage Policy BH-117",
+        "denial_reason": "The request for applied behavior analysis does not meet the medical necessity criteria. The records do not show a standardized assessment completed in the last six months, and the treatment plan does not state measurable goals for the requested hours. The plan also does not show how caregivers will take part in treatment.",
+        "dispute_options": "1. Call the care manager at 303-555-0130 to talk about the case. 2. Ask for a reconsideration within 30 days by fax to 303-555-0132, with any records not sent before. 3. Ask for a peer-to-peer talk with the reviewing doctor. 4. File an appeal as the letter mailed to the member explains."
+      }
+    }
+  ]
+}

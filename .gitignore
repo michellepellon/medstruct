@@ -1,0 +1,46 @@
+# Real faxes are patient records and must never enter this repository.
+# Every fax-like file is ignored unless it sits in the folder of invented samples.
+# Each pattern is written in both cases: on a file system that tells SCAN.PDF from
+# scan.pdf, git matches a pattern's letters exactly.
+*.[pP][dD][fF]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[gG][iI][fF]
+*.[bB][mM][pP]
+*.[wW][eE][bB][pP]
+*.[hH][eE][iI][cC]
+*.[jJ][pP]2
+*.[eE][mM][lL]
+*.[mM][sS][gG]
+*.[zZ][iI][pP]
+!samples/invented/**
+
+# Private working folders: real faxes, their hand-checked answers, score runs.
+private/
+data/
+*.answers.json
+!samples/invented/**/*.answers.json
+*.draft.json
+!samples/invented/**/*.draft.json
+
+# Python and tooling
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Local environment and secrets
+.env
+.env.*
+
+# macOS
+.DS_Store

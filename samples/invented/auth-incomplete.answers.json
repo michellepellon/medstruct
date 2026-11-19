@@ -1,0 +1,54 @@
+{
+  "documents": [
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        1
+      ],
+      "data": null
+    },
+    {
+      "kind": "authorization",
+      "pages": [
+        3,
+        4
+      ],
+      "data": {
+        "payer": "Cedar Valley Medicaid",
+        "reviewer": "Harbor Behavioral Review",
+        "notice_date": "2026-11-12",
+        "identifiers": [
+          {
+            "label": "Authorization Number",
+            "value": "CVM-7Q4K"
+          }
+        ],
+        "decision": "pended",
+        "decision_wording": "Request Status: Incomplete",
+        "member": {
+          "name": "MAYA ORTIZ",
+          "birth_date": "2021-04-09",
+          "id_label": "Member Medicaid ID Number",
+          "id": "TEST30946"
+        },
+        "requesting_provider": {
+          "name": "Dr. A. Chen",
+          "number_label": "NPI",
+          "number": "1234567893"
+        },
+        "servicing_provider": {
+          "name": "Juniper Lane ABA",
+          "number_label": "NPI",
+          "number": "1234567893"
+        },
+        "request_received_date": "2026-11-10",
+        "requested_period": {
+          "start": "2026-12-01",
+          "end": "2027-05-31"
+        },
+        "information_requested": "A current treatment plan signed by the supervising behavior analyst; the results of a standardized skills assessment completed within the last 90 days; the number of hours of direct treatment per week that the plan recommends.",
+        "information_due_date": "2026-11-24"
+      }
+    }
+  ]
+}

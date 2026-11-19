@@ -1,0 +1,25 @@
+{
+  "documents": [
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        1
+      ],
+      "data": null
+    },
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        2
+      ],
+      "data": null
+    },
+    {
+      "kind": "payer_notice",
+      "pages": [
+        3
+      ],
+      "data": null
+    }
+  ]
+}

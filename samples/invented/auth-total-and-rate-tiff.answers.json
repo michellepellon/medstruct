@@ -1,0 +1,85 @@
+{
+  "documents": [
+    {
+      "kind": "cover_sheet",
+      "pages": [
+        1
+      ],
+      "data": null
+    },
+    {
+      "kind": "authorization",
+      "pages": [
+        2
+      ],
+      "data": {
+        "payer": "Northfield Health Plan",
+        "member": {
+          "id_label": "Health Plan ID",
+          "id": "TEST10482",
+          "name": "ORTIZ, MAYA",
+          "birth_date": "2021-04-09"
+        },
+        "decision": "approved",
+        "decision_wording": "Auth Status: Approved",
+        "identifiers": [
+          {
+            "label": "Reference#",
+            "value": "NHP2611470021"
+          }
+        ],
+        "review_date": "2026-11-13",
+        "requesting_provider": {
+          "name": "Dr. A. Chen"
+        },
+        "servicing_provider": {
+          "name": "Juniper Lane ABA"
+        },
+        "diagnoses": [
+          {
+            "code": "F84.0",
+            "description": "Autism spectrum disorder"
+          }
+        ],
+        "services": [
+          {
+            "code": "97153",
+            "description": "ABA direct treatment",
+            "total_quantity": 1040,
+            "frequency_quantity": 40,
+            "unit": "Unit",
+            "frequency": "Week",
+            "start": "2026-12-01",
+            "end": "2027-05-31",
+            "status": "Approved",
+            "printed": "97153 ABA direct treatment 1,040 40 Unit Week 12/01/2026 05/31/2027 Approved"
+          },
+          {
+            "code": "97155",
+            "description": "ABA treatment planning",
+            "total_quantity": 208,
+            "frequency_quantity": 8,
+            "unit": "Unit",
+            "frequency": "Week",
+            "start": "2026-12-01",
+            "end": "2027-05-31",
+            "status": "Approved",
+            "printed": "97155 ABA treatment planning 208 8 Unit Week 12/01/2026 05/31/2027 Approved"
+          },
+          {
+            "code": "97156",
+            "description": "ABA caregiver training",
+            "total_quantity": 52,
+            "frequency_quantity": 2,
+            "unit": "Unit",
+            "frequency": "Week",
+            "start": "2026-12-01",
+            "end": "2027-05-31",
+            "status": "Approved",
+            "printed": "97156 ABA caregiver training 52 2 Unit Week 12/01/2026 05/31/2027 Approved"
+          }
+        ]
+      }
+    }
+  ]
+}

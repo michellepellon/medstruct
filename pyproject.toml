@@ -1,0 +1,38 @@
+[project]
+name = "medstruct"
+version = "0.1.0"
+description = "Turns unstructured healthcare documents into structured data."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic[bedrock]>=2.9.0",
+    "pydantic>=2.11",
+    "pillow>=10.1",
+    "pypdfium2>=5.15.2",
+]
+
+[project.scripts]
+medstruct = "medstruct.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "botocore[crt]>=1.44.4",
+    "pytest",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+markers = ["live: calls Amazon Bedrock; costs money"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+# The plan and design docs hold code samples that are not ours to reformat.
+exclude = ["*.md"]
