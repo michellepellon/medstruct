@@ -798,3 +798,4 @@ To change a sample, change the script and run it again.
 
 - `uv run pytest` runs the tests; none calls a model endpoint. Every commit
   must pass them, `uv run ruff check` and `uv run ruff format --check`.
+- The strict type check: `uv run --with mypy mypy --strict src/medstruct`.
