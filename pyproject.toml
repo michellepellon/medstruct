@@ -29,6 +29,8 @@ dev = [
 
 [tool.pytest.ini_options]
 markers = ["live: calls Amazon Bedrock; costs money"]
+# A run leaves the live tests out unless it asks for them: `-m live` replaces this.
+addopts = ["-m", "not live"]
 
 [tool.ruff]
 line-length = 100

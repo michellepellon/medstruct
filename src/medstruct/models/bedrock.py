@@ -15,11 +15,16 @@ from medstruct.models.base import ModelAnswer
 from medstruct.pages import MAX_PAGES_PER_REQUEST, MAX_REQUEST_PNG_BYTES, Page
 
 # The three current Claude tiers, as Bedrock inference profile IDs routed within the United
-# States. The Claude API reference's table of Bedrock IDs (shared/model-migration.md, "Amazon
-# Bedrock model IDs") gives anthropic.claude-opus-5-5, anthropic.claude-sonnet-5-5 and
-# anthropic.claude-haiku-5-5. That table is written for the bedrock-mantle endpoint; that the
-# same IDs, behind the "us." profile, serve on bedrock-runtime is proven live for Opus only and
-# inferred for the other two. This library has not called the Sonnet and Haiku IDs live.
+# States: the prefix "us", a period and the base model ID. Anthropic's page for the
+# bedrock-runtime endpoint, the one this adapter reaches, gives each model's base ID and the
+# prefixes it takes in the table under "API model IDs", and each of these three takes "us":
+# https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy.md
+# Proven live on 2026-12-04 in us-east-1, by tests/test_live.py: all three IDs took the
+# requests build_request makes (the instructions as a system message after the user turn, an
+# effort, and a JSON schema for the answer) and answered in the schema, for a sort and a
+# first read of a one-page invented sample. Opus answered a verifying read as well, of a
+# two-page sample. That is one run in one region: it shows that the endpoint takes these
+# requests for each model, and nothing of how well a model reads.
 OPUS = "us.anthropic.claude-opus-5-5"
 SONNET = "us.anthropic.claude-sonnet-5-5"
 HAIKU = "us.anthropic.claude-haiku-5-5"
