@@ -18,7 +18,7 @@ from support.scripted import ScriptedEndpoint, ScriptedModel, Status, Streamed
 from medstruct import GENERAL, Extracted, FieldSpec, FileResult, Kind, Reader, Specialty
 from medstruct.errors import LoggerAtDebug, MedstructError, ModelError, UnreadableFile
 from medstruct.kinds.base import Text
-from medstruct.models import ClaudeOnBedrock
+from medstruct.models import ClaudeOnBedrock, bedrock
 from medstruct.pages import load_file
 
 # Invented markers. Each stands for something a real file would hold.
@@ -90,6 +90,18 @@ def records(caplog, monkeypatch):
     return handled
 
 
+@pytest.fixture(params=["bedrock-runtime", "bedrock-mantle"])
+def adapter(request):
+    """Builds the adapter over a scripted endpoint, once for each route to Bedrock: the one it
+    takes by default, and bedrock-mantle, which a caller chooses by passing that client and
+    which answers in SSE."""
+    if request.param == "bedrock-runtime":
+        return lambda endpoint: ClaudeOnBedrock(client=endpoint.client())
+    return lambda endpoint: ClaudeOnBedrock(
+        client=endpoint.mantle_client(), model="anthropic.claude-opus-5-5"
+    )
+
+
 def secrets() -> list[str]:
     """The markers, and a stretch of the page image's base64 as a request would carry it."""
     image = base64.b64encode(load_file(PDF).pages[0].png).decode()
@@ -127,10 +139,10 @@ def chain(error: BaseException | None) -> list[BaseException]:
     return seen
 
 
-def test_one_adapter_call_leaves_nothing_in_the_log_or_the_answer(records):
+def test_one_adapter_call_leaves_nothing_in_the_log_or_the_answer(records, adapter):
     reply = Streamed(json.dumps(READ), headers={"x-amzn-RequestId": "invented-request-id"})
     endpoint = ScriptedEndpoint([reply])
-    model = ClaudeOnBedrock(client=endpoint.client())
+    model = adapter(endpoint)
     answer = model.ask(
         instructions=f'Read the document titled "{TITLE}".',
         pages=load_file(PDF).pages,
@@ -143,6 +155,29 @@ def test_one_adapter_call_leaves_nothing_in_the_log_or_the_answer(records):
     printed = logged(records) + repr(answer) + str(answer) + model.name + answer.request_id
     for secret in secrets():
         assert secret not in printed
+
+
+def test_at_debug_only_loggers_the_adapter_guards_write_page_content(
+    records, caplog, monkeypatch, adapter
+):
+    # What the guard stands in front of: every logger at DEBUG, and a request sent all the
+    # same. Whatever then writes page content must be a logger the guard names, on each route.
+    caplog.set_level(logging.DEBUG, logger="anthropic")
+    caplog.set_level(logging.DEBUG, logger="botocore")
+    monkeypatch.setattr(bedrock, "refusal_at_debug", lambda *args, **kwargs: None)
+    endpoint = ScriptedEndpoint([Streamed(json.dumps(READ))])
+    answer = adapter(endpoint).ask(
+        instructions=f'Read the document titled "{TITLE}".',
+        pages=load_file(PDF).pages,
+        schema={"type": "object"},
+        effort="high",
+    )
+    assert answer.data == READ
+    hidden = secrets()
+    wrote = {r.name for r in records if any(secret in logged([r]) for secret in hidden)}
+    # The SDK logs the request on both routes, so the capture does see what is written.
+    assert "anthropic._base_client" in wrote
+    assert wrote <= set(bedrock._LOGGERS_THAT_WRITE_CONTENT)
 
 
 def instructions_of(body: dict) -> str:
@@ -161,7 +196,7 @@ def replying(read_reply):
     return reply
 
 
-def test_a_whole_read_leaves_nothing_in_the_log_or_the_result(records):
+def test_a_whole_read_leaves_nothing_in_the_log_or_the_result(records, adapter):
     other = json.dumps(READ).replace(VALUE, OTHER)
 
     def reply(body: dict):
@@ -175,7 +210,7 @@ def test_a_whole_read_leaves_nothing_in_the_log_or_the_result(records):
         return Streamed(json.dumps(READ), headers=headers)
 
     endpoint = ScriptedEndpoint(reply)
-    result = Reader(ClaudeOnBedrock(client=endpoint.client())).read(PDF, source_id=SOURCE)
+    result = Reader(adapter(endpoint)).read(PDF, source_id=SOURCE)
     # The requests did carry the page and the title, so their absence below means something.
     assert all(TITLE in instructions_of(body) for body in endpoint.requests[1:])
     document = result.documents[0]
@@ -216,13 +251,13 @@ def test_a_whole_read_leaves_nothing_in_the_log_or_the_result(records):
         assert secret not in printed
 
 
-def test_a_failed_read_leaves_nothing_in_the_log_or_the_error(records):
+def test_a_failed_read_leaves_nothing_in_the_log_or_the_error(records, adapter):
     refused = Status(
         400, f"echoed back: {TITLE} {VALUE}", headers={"x-amzn-RequestId": "invented-failed-id"}
     )
     endpoint = ScriptedEndpoint(replying(refused))
     with pytest.raises(ModelError) as raised:
-        Reader(ClaudeOnBedrock(client=endpoint.client())).read(PDF)
+        Reader(adapter(endpoint)).read(PDF)
     errors = chain(raised.value)
     assert errors == [raised.value] and raised.value.request_id == "invented-failed-id"
     # The sort answered and a read failed; the error hands out the steps of both.
