@@ -130,7 +130,8 @@ class Streamed:
     With `cut_after_start` the connection drops once the message has started. With
     `exception_after_start`, an exception frame of that type (such as "throttlingException")
     follows the start of the message, as Bedrock sends a failure mid-stream. `headers` go on
-    the reply, such as a request ID.
+    the reply, such as a request ID. `stop_details` goes beside the stop reason, as the
+    category and the explanation of a refusal do.
     """
 
     text: str
@@ -138,6 +139,7 @@ class Streamed:
     cut_after_start: bool = False
     exception_after_start: str = ""
     headers: dict[str, str] = field(default_factory=dict)
+    stop_details: object = None
 
 
 @dataclass(frozen=True)
@@ -211,7 +213,11 @@ def _events(reply: Streamed) -> list[dict]:
         {"type": "content_block_stop", "index": 0},
         {
             "type": "message_delta",
-            "delta": {"stop_reason": reply.stop_reason, "stop_sequence": None},
+            "delta": {
+                "stop_reason": reply.stop_reason,
+                "stop_sequence": None,
+                "stop_details": reply.stop_details,
+            },
             "usage": {"output_tokens": 7},
         },
         {"type": "message_stop"},

@@ -150,7 +150,7 @@ def test_the_web_service_reads_an_upload_and_refuses_what_it_should(monkeypatch)
         "/read", params=named, files={"file": ("upload.pdf", pdf, "application/pdf")}
     )
     assert read.status_code == 200
-    assert read.json()["schema_version"] == "2.0"
+    assert read.json()["schema_version"] == "2.1"
     assert read.json()["source"]["id"] == "upload-0001"
     assert [document["kind"] for document in read.json()["documents"]] == [
         "cover_sheet",
