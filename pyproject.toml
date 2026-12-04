@@ -6,6 +6,10 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
+# These are the lowest versions the library allows. uv.lock, which is committed, records the
+# versions the tests ran with: `uv sync --locked` installs exactly those. To refresh it, run
+# `uv lock --upgrade` for the newest releases, or `uv lock` after a change to this file, then
+# run the tests and commit the new uv.lock.
 dependencies = [
     "anthropic[bedrock]>=2.9.0",
     "pydantic>=2.11",
