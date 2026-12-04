@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 
 import httpx2
-from anthropic import AnthropicBedrock
+from anthropic import AnthropicBedrock, AnthropicBedrockMantle
 
 from medstruct.models import ModelAnswer
 from medstruct.pages import Page
@@ -129,8 +129,8 @@ class Streamed:
 
     With `cut_after_start` the connection drops once the message has started. With
     `exception_after_start`, an exception frame of that type (such as "throttlingException")
-    follows the start of the message, as Bedrock sends a failure mid-stream. `headers` go on
-    the reply, such as a request ID.
+    follows the start of the message, as Bedrock sends a failure mid-stream; an answer in SSE
+    carries an error event of that type instead. `headers` go on the reply, such as a request ID.
     """
 
     text: str
@@ -179,6 +179,16 @@ def _exception_frame(kind: str) -> bytes:
     return _message(headers, json.dumps({"message": "invented failure"}).encode())
 
 
+def _sse(event: dict) -> bytes:
+    """One server-sent event carrying a Messages API event, as the Messages API sends it."""
+    return f"event: {event['type']}\ndata: {json.dumps(event)}\n\n".encode()
+
+
+def _sse_error(kind: str) -> bytes:
+    """One server-sent event reporting a failure of this type."""
+    return _sse({"type": "error", "error": {"type": kind, "message": "invented failure"}})
+
+
 def _message(headers: bytes, payload: bytes) -> bytes:
     total = 12 + len(headers) + len(payload) + 4
     prelude = struct.pack(">II", total, len(headers))
@@ -219,20 +229,22 @@ def _events(reply: Streamed) -> list[dict]:
 
 
 class _Body(httpx2.SyncByteStream):
-    def __init__(self, reply: Streamed):
+    def __init__(self, reply: Streamed, sse: bool):
         self._reply = reply
+        self._sse = sse
 
     def __iter__(self) -> Iterator[bytes]:
+        frame, exception_frame = (_sse, _sse_error) if self._sse else (_frame, _exception_frame)
         events = _events(self._reply)
         if self._reply.cut_after_start:
-            yield _frame(events[0])
+            yield frame(events[0])
             raise httpx2.RemoteProtocolError("peer closed connection")
         if self._reply.exception_after_start:
-            yield _frame(events[0])
-            yield _exception_frame(self._reply.exception_after_start)
+            yield frame(events[0])
+            yield exception_frame(self._reply.exception_after_start)
             return
         for event in events:
-            yield _frame(event)
+            yield frame(event)
 
 
 Reply = Streamed | Status | Exception
@@ -245,6 +257,9 @@ class ScriptedEndpoint:
 
     A reply is a `Streamed` answer, a `Status` error, or an exception the connection raises.
     `requests` keeps every request the endpoint saw, with its JSON body.
+
+    It stands in for the bedrock-mantle endpoint too: a request on the Messages API's path,
+    which is where `mantle_client` sends, gets its answer in SSE, as that endpoint answers.
     """
 
     def __init__(self, replies: list[Reply] | Callable[[dict], Reply]):
@@ -274,15 +289,27 @@ class ScriptedEndpoint:
             return httpx2.Response(
                 reply.status, headers=reply.headers, json={"message": reply.message}
             )
+        sse = request.url.path.endswith("/v1/messages")
+        encoding = "text/event-stream" if sse else "application/vnd.amazon.eventstream"
         return httpx2.Response(
-            200,
-            headers={"content-type": "application/vnd.amazon.eventstream", **reply.headers},
-            stream=_Body(reply),
+            200, headers={"content-type": encoding, **reply.headers}, stream=_Body(reply, sse)
         )
 
     def client(self) -> AnthropicBedrock:
         """A real SDK client that reaches this endpoint. It signs with invented AWS keys."""
         return AnthropicBedrock(
+            aws_region="us-east-2",
+            aws_access_key="AKIAINVENTEDINVENTED",
+            aws_secret_key="invented-secret-key",
+            max_retries=0,
+            open_telemetry=False,
+            http_client=httpx2.Client(transport=httpx2.MockTransport(self._handle)),
+        )
+
+    def mantle_client(self) -> AnthropicBedrockMantle:
+        """A real SDK client of the bedrock-mantle route that reaches this endpoint. It signs
+        with the same invented AWS keys."""
+        return AnthropicBedrockMantle(
             aws_region="us-east-2",
             aws_access_key="AKIAINVENTEDINVENTED",
             aws_secret_key="invented-secret-key",

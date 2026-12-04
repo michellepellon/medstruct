@@ -750,3 +750,76 @@ def test_a_request_the_debug_guard_refused_does_not_count_as_the_first(caplog):
     outcomes = _ask_in_threads(model, seen, release)
     assert seen["while_first_held"] == 1
     assert all(isinstance(outcome, ModelAnswer) for outcome in outcomes)
+
+
+# A caller can pass the SDK's other Bedrock client, which reaches the bedrock-mantle endpoint:
+# the Messages API, answered in SSE where bedrock-runtime answers in AWS event-stream frames.
+# The adapter is used as it is; the caller gives a model ID of that endpoint.
+MANTLE_MODEL = "anthropic.claude-opus-5-5"
+
+
+@pytest.mark.parametrize("header", ["x-amzn-RequestId", "request-id"])
+def test_a_mantle_client_passed_in_sends_a_messages_api_request_and_reads_the_sse_answer(header):
+    endpoint = ScriptedEndpoint([Streamed(ANSWER, headers={header: "invented-id"})])
+    client = endpoint.mantle_client()
+    assert str(client.base_url).startswith("https://bedrock-mantle.us-east-2.api.aws/anthropic")
+    page = load_file(make_pdf([(850, 1100)])).pages[0]
+    answer = ClaudeOnBedrock(client=client, model=MANTLE_MODEL).ask(
+        instructions="Read.", pages=[page], schema={"type": "object"}, effort="high"
+    )
+    assert answer == ModelAnswer(
+        data={"fields": [], "groups": []},
+        declined=False,
+        input_tokens=50,
+        output_tokens=7,
+        request_id="invented-id",
+    )
+    # The Messages API takes the model ID and the stream flag in the body; bedrock-runtime
+    # takes both in the URL. Nothing else is added to what the adapter builds.
+    (body,) = endpoint.requests
+    assert body == {
+        **build_request(
+            instructions="Read.",
+            pages=[page],
+            schema={"type": "object"},
+            effort="high",
+            model=MANTLE_MODEL,
+            max_tokens=32000,
+        ),
+        "stream": True,
+    }
+
+
+def test_a_mantle_client_passed_in_with_tracing_on_is_refused():
+    traced = anthropic.AnthropicBedrockMantle(aws_region="us-east-2", api_key="invented")
+    assert traced.open_telemetry["traces"]["enabled"]
+    with pytest.raises(MedstructError) as raised:
+        ClaudeOnBedrock(client=traced, model=MANTLE_MODEL)
+    assert "open_telemetry=False" in str(raised.value)
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        Status(403, "signature does not match"),
+        Streamed(ANSWER, exception_after_start="overloaded_error"),
+        Streamed(ANSWER, cut_after_start=True),
+    ],
+    ids=["a 403", "a failure reported mid-stream", "dropped mid-stream"],
+)
+def test_with_a_mantle_client_a_failure_is_tried_once_more(first):
+    endpoint = ScriptedEndpoint([first, Streamed(ANSWER)])
+    page = load_file(make_pdf([(850, 1100)])).pages[0]
+    answer = ClaudeOnBedrock(client=endpoint.mantle_client(), model=MANTLE_MODEL).ask(
+        instructions="Read.", pages=[page], schema={"type": "object"}, effort="high"
+    )
+    assert answer.data == {"fields": [], "groups": []}
+    assert len(endpoint.requests) == 2
+
+
+def test_with_a_mantle_client_the_first_request_runs_alone_and_the_rest_side_by_side():
+    reply, seen, release = _first_held_then_together(Streamed(ANSWER))
+    model = ClaudeOnBedrock(client=ScriptedEndpoint(reply).mantle_client(), model=MANTLE_MODEL)
+    outcomes = _ask_in_threads(model, seen, release)
+    assert seen["while_first_held"] == 1
+    assert all(outcome.data == {"fields": [], "groups": []} for outcome in outcomes)
