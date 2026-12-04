@@ -6,7 +6,7 @@ import threading
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from anthropic import AnthropicBedrock, APIStatusError, Timeout
+from anthropic import AnthropicBedrock, AnthropicBedrockMantle, APIStatusError, Timeout
 from anthropic.types import ContentBlock, Message
 
 from medstruct.debug_guard import refusal_at_debug
@@ -169,7 +169,17 @@ class ClaudeOnBedrock:
     SDK's AnthropicBedrock client, built with tracing off. The model is an inference profile
     ID: the default `us.` profile keeps requests within the United States, and a caller
     elsewhere passes their own profile ID. Credentials come from boto3's default chain, which
-    honours AWS_PROFILE.
+    honours AWS_PROFILE; if AWS_BEARER_TOKEN_BEDROCK is set, the SDK sends that token instead
+    and signs nothing.
+
+    Bedrock has a second endpoint for Claude, bedrock-mantle. The adapter stays on
+    bedrock-runtime by default: it is the only route this library has been run against, its
+    `us.` profile is how requests are kept within the United States, and a move needs proof
+    against the real endpoint first. To use the other route, pass the SDK's client for it,
+    `client=AnthropicBedrockMantle(aws_region=..., open_telemetry=False)`, with a `model` ID of
+    that endpoint, which has no region prefix (`anthropic.claude-opus-5-5`). The adapter works
+    over it unchanged, which only a scripted endpoint has proven so far, and where requests
+    are then processed is for the caller to check.
 
     Each request is streamed and only the final message is read, so an answer can run to
     `max_tokens` (32,000 by default). A connection silent for five minutes times out.
@@ -195,7 +205,7 @@ class ClaudeOnBedrock:
         region: str | None = None,
         model: str = DEFAULT_MODEL,
         max_tokens: int = DEFAULT_MAX_TOKENS,
-        client: AnthropicBedrock | None = None,
+        client: AnthropicBedrock | AnthropicBedrockMantle | None = None,
     ):
         """Give a region, or a client of your own: one or the other.
 
