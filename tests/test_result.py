@@ -55,7 +55,7 @@ def test_result_json_has_the_agreed_shape():
         "steps",
         "usage",
     ]
-    assert body["schema_version"] == "2.0"
+    assert body["schema_version"] == "2.1"
     assert body["disposition"] == "unknown"
     assert list(body["source"]) == ["id", "sha256", "size", "media_type", "pages"]
     assert list(body["setup"]) == [
@@ -352,6 +352,7 @@ def test_seconds_are_kept_to_the_millisecond_however_a_result_is_built():
         document=None,
         pages=[1],
         outcome="answered",
+        decline_category=None,
         input_tokens=1,
         output_tokens=1,
         started=2.0004999,

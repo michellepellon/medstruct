@@ -38,7 +38,9 @@ class ModelError(MedstructError):
 
     `steps` holds the requests a read had sent when `Reader.read` raises the error, the
     failed one among them, numbered as a result numbers its steps: what a failed file cost,
-    and which requests to look up. It is empty on an error as a model raises it.
+    and which requests to look up. A sort the model declined leaves no result, so its step
+    here is the one record of the refusal's category (`Step.decline_category`).
+    `steps` is empty on an error as a model raises it.
     The library sets `steps` on the error it receives, so a model must raise a new error for
     each request, never one shared instance: two reads that failed together would overwrite
     each other's steps. None of

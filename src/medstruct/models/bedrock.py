@@ -103,18 +103,24 @@ def parse_response(response: Message, request_id: str | None = None) -> ModelAns
     """Read a final message from the Messages API. Never raises on a bad answer.
 
     A refusal is reported as declined, and an answer stopped at `max_tokens` as cut short;
-    the content of neither is read. Text that is not a JSON object, or no text at all, gives
-    no data. The answer carries `request_id`, the endpoint's ID for the request.
+    the content of neither is read. Of what the endpoint says about a refusal, only its
+    category is read, and the answer keeps it only when it is a short lower-case name
+    (`ModelAnswer`); the explanation is free text and is never read. Text that is not a JSON
+    object, or no text at all, gives no data. The answer carries `request_id`, the endpoint's
+    ID for the request.
     """
     input_tokens = response.usage.input_tokens
     output_tokens = response.usage.output_tokens
     if response.stop_reason == "refusal":
+        # The details of a refusal (`stop_details`) can be missing, or of another form than
+        # the SDK's type says, which it does not check: then there is no category.
         return ModelAnswer(
             data=None,
             declined=True,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             request_id=request_id,
+            decline_category=getattr(getattr(response, "stop_details", None), "category", None),
         )
     if response.stop_reason == "max_tokens":
         return ModelAnswer(

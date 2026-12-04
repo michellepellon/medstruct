@@ -234,6 +234,84 @@ def test_a_failed_read_leaves_nothing_in_the_log_or_the_error(records):
         assert secret not in printed
 
 
+# What a refusal holds besides its category: the endpoint's explanation, which is free text,
+# and whatever the model had written of an answer when it was stopped.
+EXPLANATION = "ZQXEXPLANATIONMARKER"
+PART_OF_AN_ANSWER = "ZQXDECLINEDMARKER"
+REFUSED = Streamed(
+    f'{{"fields": [{{"value": "{PART_OF_AN_ANSWER}',
+    stop_reason="refusal",
+    stop_details={
+        "type": "refusal",
+        "category": "general_harms",
+        "explanation": f"{EXPLANATION}: the page names {VALUE}",
+    },
+)
+
+
+def refusing(request: str):
+    """A reply function that refuses the sort, the first read or the verifying read, as
+    `request` says ("sort", "read" or "verify"), and answers the others."""
+
+    def reply(body: dict):
+        said = instructions_of(body)
+        if said.startswith("You are sorting"):
+            asked, answer = "sort", SORTED
+        elif said.startswith("Above is a file"):
+            asked, answer = "verify", READ
+        else:
+            asked, answer = "read", READ
+        return REFUSED if asked == request else Streamed(json.dumps(answer))
+
+    return reply
+
+
+def test_a_declined_sort_leaves_only_the_category_of_its_refusal_on_the_error(records):
+    endpoint = ScriptedEndpoint(refusing("sort"))
+    with pytest.raises(ModelError) as raised:
+        Reader(ClaudeOnBedrock(client=endpoint.client())).read(PDF)
+    errors = chain(raised.value)
+    assert errors == [raised.value] and str(raised.value) == "the model declined to sort the pages"
+    # A declined sort leaves no result, so the step the error hands out is all that says why.
+    assert [(s.action, s.outcome, s.decline_category) for s in raised.value.steps] == [
+        ("sort", "declined", "general_harms")
+    ]
+    assert records, "the capture saw no record, so it proves nothing"
+    printed = logged(records) + "".join(f"{e!r}{e}{e.args!r}{vars(e)!r}" for e in errors)
+    for secret in (EXPLANATION, PART_OF_AN_ANSWER):
+        assert secret not in printed
+
+
+@pytest.mark.parametrize(
+    ("declined", "reason"),
+    [("read", "declined"), ("verify", "verify_failed")],
+    ids=["first read", "verifying read"],
+)
+def test_a_declined_read_leaves_only_the_category_of_its_refusal_in_the_result(
+    records, declined, reason
+):
+    endpoint = ScriptedEndpoint(refusing(declined))
+    result = Reader(ClaudeOnBedrock(client=endpoint.client())).read(PDF)
+    assert [why.code for why in result.documents[0].needs_review] == [reason]
+    assert [(s.outcome, s.decline_category) for s in result.steps if s.action == declined] == [
+        ("declined", "general_harms")
+    ]
+    again = FileResult.model_validate_json(result.to_json())
+    assert records, "the capture saw no record, so it proves nothing"
+    # The JSON holds every value read in full, so only what the refusal held is looked for.
+    printed = (
+        logged(records)
+        + result.to_json()
+        + repr(result)
+        + repr(result.documents)
+        + repr(result.steps)
+        + repr(again)
+        + repr(again.steps)
+    )
+    for secret in (EXPLANATION, PART_OF_AN_ANSWER):
+        assert secret not in printed
+
+
 class _Words(Extracted):
     words: Text = None
 
