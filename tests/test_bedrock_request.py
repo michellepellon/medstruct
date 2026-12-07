@@ -401,7 +401,11 @@ def test_two_connection_failures_give_a_model_error_with_nothing_behind_it():
     with pytest.raises(ModelError) as raised:
         _ask(endpoint)
     assert len(endpoint.requests) == 2
-    assert str(raised.value) == "the model request failed: RemoteProtocolError"
+    # The SDK lets the HTTP layer's RemoteProtocolError through up to anthropic 2.16.0 and
+    # raises its own APIConnectionError from 2.17.0, so neither is named here: the message
+    # ends with one bare class name, and no words of the SDK's error can follow it.
+    assert re.fullmatch(r"the model request failed: [A-Za-z]+", str(raised.value))
+    assert raised.value.status is None
     assert raised.value.__cause__ is None and raised.value.__context__ is None
 
 
