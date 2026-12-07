@@ -467,6 +467,7 @@ class _Sent(NamedTuple):
 
     pages: list[int]
     outcome: Outcome
+    decline_category: str | None
     input_tokens: int
     output_tokens: int
     started: float
@@ -508,6 +509,7 @@ class _Recorder:
         sent = time.monotonic()
         # What is recorded when the request raises: it failed, and reports no tokens.
         outcome: Outcome = "failed"
+        decline_category = None
         input_tokens = output_tokens = 0
         request_id = None
         try:
@@ -516,6 +518,7 @@ class _Recorder:
             )
             if answer.declined:
                 outcome = "declined"
+                decline_category = answer.decline_category
             elif answer.cut_short:
                 outcome = "cut_short"
             else:
@@ -531,6 +534,7 @@ class _Recorder:
             request = _Sent(
                 pages=[page.number for page in pages],
                 outcome=outcome,
+                decline_category=decline_category,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
                 started=sent - self._read_started,

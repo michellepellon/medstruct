@@ -97,7 +97,8 @@ Outcome = Literal["answered", "declined", "cut_short", "failed"]
 Disposition = Literal["spam", "unknown", "mixed", "documents"]
 # What a read found for a field: a value, nothing there, or something it could not make out.
 ReadStatus = Literal["read", "blank", "illegible"]
-SCHEMA_VERSION: Literal["2.0"] = "2.0"
+# 2.1 gave every step its `decline_category`; a result written as 2.0 has none.
+SCHEMA_VERSION: Literal["2.1"] = "2.1"
 
 
 class OtherRead(_Result):
@@ -384,6 +385,14 @@ class Step(_Result):
             "error and no answer came."
         )
     )
+    decline_category: str | None = Field(
+        description=(
+            "The endpoint's category for a refusal: a short lower-case name, such as cyber or "
+            "general_harms. Null when the outcome is not declined, when the endpoint gave no "
+            "category, and when what it gave is not such a name. Only the category is kept of "
+            "a refusal: its explanation is free text and is never recorded."
+        )
+    )
     input_tokens: int = Field(description="Input tokens the request took.")
     output_tokens: int = Field(description="Output tokens the request took.")
     started: Seconds = Field(
@@ -404,7 +413,7 @@ class Step(_Result):
 class FileResult(_Result):
     """Everything read from one file, with what read it and every step it took."""
 
-    schema_version: Literal["2.0"] = Field(
+    schema_version: Literal["2.1"] = Field(
         default=SCHEMA_VERSION, description="The version of this JSON's shape."
     )
     source: Source = Field(

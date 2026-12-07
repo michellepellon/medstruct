@@ -472,6 +472,67 @@ def test_every_kind_of_answer_carries_the_request_id(stop_reason):
     assert parse_response(response).request_id is None
 
 
+# What the endpoint sends with a refusal: a category, and an explanation in free text.
+REFUSAL = {"type": "refusal", "category": "cyber", "explanation": "INVENTED EXPLANATION"}
+
+
+@pytest.mark.parametrize(
+    "category", ["cyber", "reasoning_extraction", "a_name_not_known_today", "a" * 40]
+)
+def test_a_declined_answer_keeps_the_category_of_the_refusal_and_nothing_else_of_it(category):
+    # A refusal can come after the model has written part of an answer.
+    refused = Streamed(
+        "INVENTED PART OF AN ANSWER",
+        stop_reason="refusal",
+        stop_details={**REFUSAL, "category": category},
+    )
+    answer = _ask(ScriptedEndpoint([refused]))
+    assert answer == ModelAnswer(
+        data=None, declined=True, input_tokens=50, output_tokens=7, decline_category=category
+    )
+    assert "INVENTED" not in repr(answer)
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        None,
+        "INVENTED EXPLANATION",
+        {"type": "refusal", "explanation": "INVENTED EXPLANATION"},
+        {**REFUSAL, "category": None},
+        {**REFUSAL, "category": "invented words from a page"},
+        {**REFUSAL, "category": "Cyber"},
+        {**REFUSAL, "category": "cyber2"},
+        {**REFUSAL, "category": "cyber\n"},
+        {**REFUSAL, "category": ""},
+        {**REFUSAL, "category": "a" * 41},
+        {**REFUSAL, "category": 7},
+        {**REFUSAL, "category": ["cyber"]},
+        {**REFUSAL, "category": {"cyber": "INVENTED"}},
+    ],
+    ids=[
+        "no details",
+        "details that are text",
+        "no category",
+        "a null category",
+        "free text",
+        "a capital",
+        "a digit",
+        "a line break",
+        "empty",
+        "too long",
+        "a number",
+        "a list",
+        "an object",
+    ],
+)
+def test_a_category_that_is_not_a_short_lower_case_name_is_left_out(details):
+    refused = Streamed("", stop_reason="refusal", stop_details=details)
+    assert _ask(ScriptedEndpoint([refused])) == ModelAnswer(
+        data=None, declined=True, input_tokens=50, output_tokens=7
+    )
+
+
 def test_an_answer_from_a_retried_request_carries_the_id_of_the_try_that_answered():
     endpoint = ScriptedEndpoint(
         [

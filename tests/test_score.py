@@ -1138,6 +1138,7 @@ def step(number, action, model, input_tokens, output_tokens):
         document=None if action == "sort" else 1,
         pages=[1],
         outcome="answered",
+        decline_category=None,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         started=0.0,

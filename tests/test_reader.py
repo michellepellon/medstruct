@@ -846,7 +846,7 @@ def test_a_clean_file_of_two_documents_explains_every_value_and_every_step():
 
 def test_the_result_names_its_file_and_its_setup():
     result = read_two_documents()
-    assert result.schema_version == "2.0"
+    assert result.schema_version == "2.1"
     assert result.source == Source(
         id="file-7",
         sha256=hashlib.sha256(TWO_DOCUMENTS).hexdigest(),
@@ -906,6 +906,73 @@ def test_a_declined_first_read_leaves_the_document_unread_and_says_so_in_its_ste
     reads = [step for step in result.steps if step.document == 2]
     assert (reads[0].action, reads[0].outcome) == ("read", "declined")
     assert authorization.steps == [step.id for step in reads]
+
+
+def declined_as(category):
+    """A refusal, with the category its model gives for it."""
+    return ModelAnswer(
+        data=None, declined=True, input_tokens=5, output_tokens=0, decline_category=category
+    )
+
+
+def test_a_declined_sort_window_fails_the_read_and_its_step_keeps_the_category():
+    every_page = sort_of(*[[("cover_sheet", True)]] * 21)["pages"]
+    model = ScriptedModel(
+        {("sort", 1): {"pages": every_page[:20]}, ("sort", 20): declined_as("cyber")}
+    )
+    # One request at a time, so the first window has answered when the second declines.
+    with pytest.raises(ModelError, match="^the model declined to sort the pages$") as raised:
+        Reader(model, max_parallel=1).read(make_pdf([(425, 550)] * 21))
+    assert [
+        (s.id, s.action, s.pages[0], s.outcome, s.decline_category) for s in raised.value.steps
+    ] == [(1, "sort", 1, "answered", None), (2, "sort", 20, "declined", "cyber")]
+
+
+@pytest.mark.parametrize(
+    ("declined", "reason"),
+    [("read", "declined"), ("verify", "verify_failed")],
+    ids=["first read", "verifying read"],
+)
+def test_a_declined_read_keeps_the_category_on_its_step_and_in_the_json(declined, reason):
+    script = {"sort": SORTED, "read": READ, "verify": READ, declined: declined_as("bio")}
+    result = Reader(ScriptedModel(script)).read(PDF)
+    assert [r.code for r in result.documents[1].needs_review] == [reason]
+    kept = {"sort": None, "read": None, "verify": None, declined: "bio"}
+    assert {step.action: step.decline_category for step in result.steps} == kept
+    # Every step says it in the JSON, null where no request was declined, and it reads back.
+    assert {
+        step["action"]: step["decline_category"] for step in json.loads(result.to_json())["steps"]
+    } == kept
+    assert FileResult.model_validate_json(result.to_json()).steps == result.steps
+
+
+def test_free_text_a_model_gives_as_a_category_reaches_no_step():
+    # Any model's answer is held to a short lower-case name, not only the Bedrock adapter's.
+    free_text = declined_as("INVENTED words from a page")
+    model = ScriptedModel({"sort": SORTED, "read": free_text, "verify": free_text})
+    result = Reader(model).read(PDF)
+    assert [(s.outcome, s.decline_category) for s in result.steps] == [
+        ("answered", None),
+        ("declined", None),
+        ("declined", None),
+    ]
+    assert "INVENTED" not in result.to_json() + repr(result.steps) + repr(free_text)
+
+
+def test_a_category_on_an_answer_that_was_not_declined_reaches_no_step():
+    # Only a refusal has a category, so a step of any other outcome shows none.
+    named = {"declined": False, "input_tokens": 5, "output_tokens": 1, "decline_category": "cyber"}
+    script = {
+        "sort": SORTED,
+        "read": ModelAnswer(data=READ, **named),
+        "verify": ModelAnswer(data=None, cut_short=True, **named),
+    }
+    result = Reader(ScriptedModel(script)).read(PDF)
+    assert [(s.outcome, s.decline_category) for s in result.steps] == [
+        ("answered", None),
+        ("answered", None),
+        ("cut_short", None),
+    ]
 
 
 def test_a_request_that_raised_is_a_failed_step():
